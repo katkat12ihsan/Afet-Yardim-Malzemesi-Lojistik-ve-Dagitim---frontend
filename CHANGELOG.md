@@ -2,6 +2,19 @@
 
 Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kuralına uyar ve backend ile aynı numarayı kullanır: frontend `v0.6.0`, backend `v0.6.0` ile çalışır (`requirements.txt` bu etiketi kurar).
 
+## [0.8.0] — 27.11.2026 · Hafta 10 · Yapay Zekâ Önerisi (etiket: `v0.8.0`, backend `v0.8.0`)
+
+### Eklenenler
+- **Yapay Zekâ Önerisi** sayfası (`frontend/oneri_sayfasi.py`): Öneri Üret; öncelik sırası (nokta, malzeme · kalan, öncelik, nüfus, bekleme, depo, yol, puan, kural sırası ve ▲▼ farkı); seçili satırın gerekçesi; genel değerlendirme; uyarılar; kaynak etiketi (yapay zekâ / kural tabanlı ve nedeni).
+- Yapay zekâ isteği ayrı iş parçacığında (`threading` + `queue`, `after` ile bekleme): pencere donmaz, düğme kilitlenir. Veritabanı işleri ana iş parçacığında.
+- **Dağıtımı Planla**: seçili talep için onay ve plaka sorulur, güncel eşleştirme önerisi planlanır.
+- **Öneri Kayıtları (şeffaflık)** sekmesi: tarih, kullanıcı, sonuç, model, talep sayısı, süre, neden.
+- Arayüz testi: öneri sayfası (iş parçacığı, kural tabanlı geri dönüş, kayıtlar). Toplam 7.
+
+### Değişenler
+- `main.py` `OncelikServisi` oluşturur; `AnaPencere` onu alır. Panelde Yapay Zekâ Önerisi **Hazır**.
+- `requirements.txt` backend'i `@v0.8.0`'a sabitler (backend `anthropic` paketini birlikte kurar).
+
 ## [0.7.0] — 18.11.2026 · Hafta 9 · Harita / Rota (etiket: `v0.7.0`, backend `v0.7.0`)
 
 ### Eklenenler
