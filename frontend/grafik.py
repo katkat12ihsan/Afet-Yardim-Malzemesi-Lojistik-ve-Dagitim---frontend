@@ -42,13 +42,15 @@ def yatay_cubuk_grafik(ust: tk.Widget, baslik: str, cubuklar: list[Cubuk], olcek
     ayrinti.pack(fill=tk.X)
     cerceve.tuval, cerceve.ayrinti = tuval, ayrinti
 
-    sol, sag = etiket_gen, genislik - 92          # sağda değer yazısına yer
+    sol, sag = etiket_gen, genislik - 112         # sağda değer yazısına yer
     cizim_gen = sag - sol
     # recessive ızgara: 0, %50, %100 (ya da üst sınırın yarısı)
-    for oran in (0, 0.5, 1):
-        x = sol + cizim_gen * oran
+    # sayım ölçeğinde (birimsiz) ara çizgi tam sayıya yuvarlanır: "4,5 talep" olmaz
+    ara = olcek_ust / 2 if birim_metni else round(olcek_ust / 2)
+    for deger in (0, ara, olcek_ust):
+        x = sol + cizim_gen * (deger / olcek_ust if olcek_ust else 0)
         tuval.create_line(x, 4, x, yukseklik - 18, fill=IZGARA)
-        tuval.create_text(x, yukseklik - 8, text=f"{olcek_ust * oran:g}{birim_metni}", fill=METIN_IKINCIL,
+        tuval.create_text(x, yukseklik - 8, text=f"{deger:g}{birim_metni}", fill=METIN_IKINCIL,
                           font=("Segoe UI", 7))
     if not cubuklar:
         tuval.create_text(genislik / 2, 16, text="Veri yok", fill=METIN_IKINCIL, font=("Segoe UI", 9))

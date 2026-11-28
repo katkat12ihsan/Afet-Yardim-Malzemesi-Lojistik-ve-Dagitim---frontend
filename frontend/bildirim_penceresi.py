@@ -26,7 +26,7 @@ class BildirimPenceresi(tk.Toplevel):
         self.title("Bildirimler")
         self.transient(ust.winfo_toplevel())
         self.configure(bg="white", padx=14, pady=12)
-        self.geometry(f"760x360+{ust.winfo_rootx() + 140}+{ust.winfo_rooty() + 70}")
+        self.geometry(f"820x400+{ust.winfo_rootx() + 110}+{ust.winfo_rooty() + 60}")
         tk.Label(self, text="Bildirimler", bg="white", font=("Segoe UI", 13, "bold")).pack(anchor="w")
         tk.Label(self, bg="white", fg="#52514e", font=("Segoe UI", 8), justify=tk.LEFT,
                  text="Güncel veriden hesaplanır; durum düzelince bildirim kendiliğinden kalkar. Okunmamışlar önce."
@@ -45,6 +45,10 @@ class BildirimPenceresi(tk.Toplevel):
         self.tablo.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         kaydirma.pack(side=tk.RIGHT, fill=tk.Y)
         self.tablo.bind("<Double-1>", lambda _: self.git())
+        self.tablo.bind("<<TreeviewSelect>>", lambda _: self._ayrinti_goster())
+        self.l_ayrinti = tk.Label(self, bg="white", fg="#0b0b0b", font=("Segoe UI", 9), justify=tk.LEFT,
+                                  wraplength=780, anchor="w")
+        self.l_ayrinti.pack(fill=tk.X, pady=(0, 6))
         alt = tk.Frame(self, bg="white")
         alt.pack(fill=tk.X)
         ttk.Button(alt, text="İlgili Sayfaya Git", command=self.git).pack(side=tk.LEFT)
@@ -73,6 +77,11 @@ class BildirimPenceresi(tk.Toplevel):
             self._bildirimler[iid] = b
         if not self._bildirimler:
             self.tablo.insert("", tk.END, values=("", "Bildirim yok", "Her şey yolunda görünüyor."))
+
+    def _ayrinti_goster(self) -> None:
+        secim = [i for i in self.tablo.selection() if i in self._bildirimler]
+        b = self._bildirimler[secim[0]] if secim else None
+        self.l_ayrinti.configure(text=f"{b.baslik}: {b.mesaj}" if b else "")
 
     def okundu(self, hepsi: bool = False) -> None:
         secilen = list(self._bildirimler) if hepsi else [i for i in self.tablo.selection() if i in self._bildirimler]
