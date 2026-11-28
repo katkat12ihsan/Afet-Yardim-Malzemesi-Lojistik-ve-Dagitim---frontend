@@ -8,7 +8,7 @@ Bağış malzemelerinin envanterini yönetip ihtiyaç noktalarına dağıtımı 
 | **Frontend (bu depo)** | Tkinter arayüzü (`frontend/`) ve başlangıç noktası (`main.py`) |
 
 > Bilgisayar Uygulamaları I — Proje Tabanlı Öğrenme dersi projesi · İhsan Katkat (251161036)
-> Durum: **Hafta 11 — Takip ve Şeffaflık [`v0.9.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---frontend/tree/v0.9.0)** (backend de `v0.9.0`) · vize sürümü [`v0.6.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---frontend/tree/v0.6.0) · [Değişiklik günlüğü](CHANGELOG.md)
+> Durum: **Hafta 12 — Dağıtım Raporu ve Bildirimler [`v0.10.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---frontend/tree/v0.10.0)** (backend de `v0.10.0`) · vize sürümü [`v0.6.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---frontend/tree/v0.6.0) · [Değişiklik günlüğü](CHANGELOG.md)
 
 ## Kurulum ve çalıştırma
 
@@ -24,7 +24,7 @@ Gereksinim: Python 3.10+ ve Git (backend paketi GitHub'dan kurulur).
 | `guncelle.bat` | Backend deposuna yeni hafta gönderildiğinde: backend'i `requirements.txt`'teki sürüme günceller, şemayı yükseltir |
 | `demo.bat` | **Vize/sınıf demosu:** ayrı bir demo veritabanını (`%USERPROFILE%\AfetLojistik\demo.db`) her açılışta temiz örnek veriyle kurar. Gerçek veritabanına dokunmaz. Adımlar: [Demo senaryosu](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/blob/main/docs/Demo-Senaryosu.md) |
 
-> **Sürüm sabitleme:** `requirements.txt` backend'i etiketli sürümden kurar (`...backend.git@v0.9.0`). Böylece etiketli sürümün kodu her kurulumda aynıdır; yeni hafta etiketlenince bu satır da güncellenir.
+> **Sürüm sabitleme:** `requirements.txt` backend'i etiketli sürümden kurar (`...backend.git@v0.10.0`). Böylece etiketli sürümün kodu her kurulumda aynıdır; yeni hafta etiketlenince bu satır da güncellenir.
 
 > **Neden `.venv`?** Backend ayrı bir depodadır ve bu projenin `.venv` sanal ortamına paket olarak kuruludur; genel Python onu görmez. `main.py` bu yüzden açılışta backend'i bulamazsa `.venv` ile yeniden başlar. **"Backend paketi bulunamadı"** uyarısı yalnızca `.venv` hiç kurulmamışsa çıkar; çözüm `baslat.bat`'ı bir kez çalıştırmaktır.
 
@@ -61,6 +61,7 @@ pip install -e ../Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend
 | Rota / Dağıtım Planı (Hafta 9) | Dağıtımlar; seçilen dağıtımın karayolu mesafesi, süresi ve rotası (OpenRouteService), Canvas'ta çizim. API anahtarı yoksa ya da servis hata verirse kuş uçuşu tahmin ve nedeni (turuncu). Yola Çıkar / Teslim Edildi / İptal. Anahtar: `HARITA_API_ANAHTARI` ortam değişkeni ya da `C:\Users\<kullanıcı>\AfetLojistik\.env` (ayrıntı: backend `docs/Rota-API.md`). |
 | Yapay Zekâ Önerisi (Hafta 10) | **Öneri Üret:** açık talepler Claude'a gönderilir, gerekçeli öncelik sırası gelir; çıktı doğrulanır (D1–D6), doğrulanmazsa ya da anahtar/servis yoksa kural tabanlı sıra ve nedeni gösterilir. "Kural" sütunu ve ▲▼ farkı, uyarılar, genel değerlendirme. **Dağıtımı Planla** onayla. **Öneri Kayıtları** sekmesi (şeffaflık). İstek ayrı iş parçacığında: pencere donmaz. Anahtar: `LLM_API_ANAHTARI` ya da `ANTHROPIC_API_KEY` (ayrıntı: backend `docs/Yapay-Zeka-Bileseni.md`). |
 | Takip ve Şeffaflık (Hafta 11) | **Teslim Onayı:** yoldaki dağıtım ancak onayla teslim edilir (teslim alan, kalem kalem sağlam/hasarlı, eksikse açıklama); eksik gelen miktar talebe geri döner. **Bağış İzi:** takip koduyla (`BG-00001`) bağışın hangi noktaya ulaştığı. **Şeffaflık Özeti:** bağıştan teslime malzeme bazında. Depo görevlisi kendi deposunu görür. |
+| Şeffaflık Raporu ve Bildirimler (Hafta 12) | **Özet:** ortalama karşılanma, tam/kısmen/ulaşmayan talepler, teslim süresi, tam teslim oranı; iki grafik. **Malzeme / Nokta** tabloları ve **İsraf** (son kullanma riski, atıl stok, kayıp); CSV. **Bildirimler** üst bantta (kritik stok, son kullanma, bekleyen öncelikli talep, uzun yolda, sorunlu teslim); dakikada bir güncellenir. |
 
 | Rol | Erişebildiği modüller |
 |---|---|
@@ -83,7 +84,7 @@ baslat.bat               çift tıkla aç (ilk seferde kurulum)
 guncelle.bat             backend'i requirements.txt'teki sürüme güncelle
 demo.bat                 vize demosu: ayrı demo veritabanı, temiz örnek veri
 CHANGELOG.md             sürümler ve değişiklikler
-tests/test_arayuz.py     arayüz testi: her rol/sayfa/sekme, parola sıfırlama, rota, yapay zekâ önerisi, takip ve teslim onayı (9 test)
+tests/test_arayuz.py     arayüz testi: her rol/sayfa/sekme, parola sıfırlama, rota, yapay zekâ, takip, rapor ve bildirimler (11 test)
 main.py                  başlangıç noktası: giriş -> ana pencere -> çıkış -> giriş
 frontend/
   giris_penceresi.py     giriş / kayıt penceresi
@@ -96,8 +97,11 @@ frontend/
   oneri_sayfasi.py       yapay zekâ önerisi: öncelik sırası, gerekçe, kural karşılaştırması, kayıtlar
   takip_sayfasi.py       takip ve şeffaflık: teslim onayı, bağış izi, şeffaflık özeti
   teslim_penceresi.py    teslim onayı penceresi (Takip ve Rota sayfasından)
+  rapor_sayfasi.py       şeffaflık raporu: kartlar, grafikler, dökümler, israf, CSV
+  grafik.py              Canvas çubuk grafik (ek paket yok)
+  bildirim_penceresi.py  bildirimler penceresi
   ortak.py               sayfaların ortak tablo/biçim yardımcıları
-requirements.txt         backend paketi (GitHub, etiketli sürüm @v0.9.0; anthropic ile birlikte)
+requirements.txt         backend paketi (GitHub, etiketli sürüm @v0.10.0; anthropic ile birlikte)
 ```
 
 **Kural:** Frontend veritabanına doğrudan erişmez; yalnızca `backend.services` (KimlikServisi, OzetServisi, EnvanterServisi, BagisServisi, EslestirmeServisi, modül planı) ve `backend.models` kullanır. Yetki kontrolü arayüzde değil backend'de yapılır; menüdeki kilit yalnızca kullanım kolaylığıdır.

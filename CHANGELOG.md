@@ -2,6 +2,17 @@
 
 Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kuralına uyar ve backend ile aynı numarayı kullanır: frontend `v0.6.0`, backend `v0.6.0` ile çalışır (`requirements.txt` bu etiketi kurar).
 
+## [0.10.0] — 28.11.2026 · Hafta 12 · Dağıtım Raporu ve Bildirimler (etiket: `v0.10.0`, backend `v0.10.0`)
+
+### Eklenenler
+- **Şeffaflık Raporu** sayfası (`frontend/rapor_sayfasi.py`): özet kartları (ortalama karşılanma, tam karşılanan talep, teslim süresi, tam teslim oranı, SKT riski), iki grafik (talep durumu; malzeme bazında karşılanma), Malzeme / Nokta tabloları, İsraf sekmesi (son kullanma riski, atıl stok, hasarlı/kayıp), CSV olarak kaydetme.
+- `frontend/grafik.py`: Canvas yatay çubuk grafik (0'dan başlayan ölçek, yüzde ekseni sabit 0-100, durum adı yazılı çubuklar, değerler metin renginde, hover ayrıntı satırı; ek paket yok).
+- **Bildirimler**: üst bantta okunmamış sayısı (dakikada bir güncellenir, pencere kapanınca zamanlayıcı iptal), `frontend/bildirim_penceresi.py` (seviye yazıyla, okundu işaretle, ilgili sayfaya git, seçilenin tam metni).
+- Arayüz testleri: rapor (kartlar, grafik, tablo, CSV), bildirim düğmesi ve okundu. Toplam 11.
+
+### Değişenler
+- `requirements.txt` backend'i `@v0.10.0`'a sabitler.
+
 ## [0.9.0] — 28.11.2026 · Hafta 11 · Takip ve Şeffaflık (etiket: `v0.9.0`, backend `v0.9.0`)
 
 ### Eklenenler
