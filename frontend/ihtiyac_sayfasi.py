@@ -248,8 +248,9 @@ class IhtiyacSayfasi(tk.Frame):
     def _dagitim_sekmesi(self) -> None:
         s = tk.Frame(self.defter, bg="white", padx=10, pady=8)
         self.defter.add(s, text="Dağıtımlar")
-        bilgi(s, "Planlandı → Yola Çıkar (stok depodan bu anda düşer) → Teslim Edildi. Planlanmış ya da yoldaki "
-                 "dağıtım iptal edilebilir; yoldan dönen malzeme depoya iade girer. Talep durumu otomatik güncellenir.")
+        bilgi(s, "Planlandı → Yola Çıkar (stok depodan bu anda düşer) → teslim onayı (Takip ya da Rota sayfası). "
+                 "Planlanmış ya da yoldaki dağıtım iptal edilebilir; yoldan dönen malzeme depoya iade girer. "
+                 "Talep durumu otomatik güncellenir.")
         self.t_dagitim = tablo(s, (("no", "No", 35, "center"), ("durum", "Durum", 80), ("depo", "Depo", 125),
                                    ("nokta", "İhtiyaç noktası", 125), ("kalemler", "Kalemler", 140),
                                    ("plan", "Planlanan", 80, "center"), ("teslim", "Teslim", 80, "center"),
@@ -258,8 +259,7 @@ class IhtiyacSayfasi(tk.Frame):
         self._renkler(self.t_dagitim)
         alt = tk.Frame(s, bg="white")
         alt.pack(fill=tk.X, pady=(8, 0))
-        for metin, durum in (("Yola Çıkar", DagitimDurumu.YOLDA), ("Teslim Edildi", DagitimDurumu.TESLIM_EDILDI),
-                             ("İptal Et", DagitimDurumu.IPTAL)):
+        for metin, durum in (("Yola Çıkar", DagitimDurumu.YOLDA), ("İptal Et", DagitimDurumu.IPTAL)):
             ttk.Button(alt, text=metin, command=lambda d=durum: self._dagitim_durumu(d)).pack(side=tk.LEFT, padx=(0, 6))
 
     def _dagitimlari_doldur(self) -> None:

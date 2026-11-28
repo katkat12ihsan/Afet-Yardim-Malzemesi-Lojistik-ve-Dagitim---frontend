@@ -50,11 +50,12 @@ def piksele_cevir(noktalar, genislik: int, yukseklik: int, kenar: int):
 class RotaSayfasi(tk.Frame):
     def __init__(self, ust: tk.Widget, rota_servisi: RotaServisi, eslestirme_servisi: EslestirmeServisi,
                  token: str, kullanici: Kullanici, oturum_bitti: Callable[[str], None],
-                 durum_yaz: Callable[[str], None]) -> None:
+                 durum_yaz: Callable[[str], None], takip_servisi=None) -> None:
         super().__init__(ust, bg="white")
         self._rota = rota_servisi
         self._eslestirme = eslestirme_servisi
         self._durum_yaz = durum_yaz
+        self._token, self._oturum_bitti, self._takip = token, oturum_bitti, takip_servisi
         self._cagir = ServisCagirici(self, token, oturum_bitti)
         self.son_rota: Optional[RotaBilgisi] = None
 
@@ -181,6 +182,13 @@ class RotaSayfasi(tk.Frame):
         if dagitim_id is None:
             messagebox.showinfo("Dağıtım seçin", "Önce bir dağıtım seçin.", parent=self)
             return
+        if yeni is DagitimDurumu.TESLIM_EDILDI:            # Hafta 11: teslim yalnızca onayla
+            from frontend.teslim_penceresi import TeslimPenceresi
+
+            def bitti(ozet) -> None:
+                self._durum_yaz(f"Teslim onaylandı: Dağıtım #{ozet.dagitim_id} · {ozet.sonuc}")
+                self.yenile()
+            return TeslimPenceresi(self, self._takip, self._token, dagitim_id, self._oturum_bitti, bitti)
         if yeni is DagitimDurumu.IPTAL and not messagebox.askyesno(
                 "Dağıtımı iptal et", f"Dağıtım #{dagitim_id} iptal edilsin mi?", parent=self):
             return
