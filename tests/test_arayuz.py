@@ -33,6 +33,8 @@ from backend.services.rota_servisi import KAYNAK_TAHMIN, RotaServisi  # noqa: E4
 from backend.entegrasyon.yapay_zeka import ClaudeIstemcisi  # noqa: E402
 from backend.services.oncelik_servisi import OncelikServisi  # noqa: E402
 from backend.services.takip_servisi import TakipServisi  # noqa: E402
+from backend.services.rapor_servisi import RaporServisi  # noqa: E402
+from backend.services.bildirim_servisi import BildirimServisi  # noqa: E402
 from backend.services.yetki import erisebilir_mi  # noqa: E402
 from frontend.giris_penceresi import GirisPenceresi  # noqa: E402
 from frontend.main_window import AnaPencere  # noqa: E402
@@ -60,6 +62,8 @@ class ArayuzTesti(unittest.TestCase):
         # Yapay zekâ: anahtarsız istemci -> testler Claude'a gitmez (kural tabanlı öneri)
         cls.oncelik = OncelikServisi(cls.db, cls.kimlik, cls.servisler[3], cls.servisler[4], ClaudeIstemcisi(""))
         cls.takip = TakipServisi(cls.db, cls.kimlik, cls.servisler[3])
+        cls.rapor = RaporServisi(cls.db, cls.kimlik, cls.servisler[3], cls.takip)
+        cls.bildirim = BildirimServisi(cls.db, cls.kimlik)
         cls.parola = {k: p for k, _, p, _, _ in KULLANICILAR}
 
     @classmethod
@@ -69,7 +73,8 @@ class ArayuzTesti(unittest.TestCase):
     def pencere(self, kadi):
         ozet, env, bagis, esl, rota = self.servisler
         token = self.kimlik.giris_yap(kadi, self.parola[kadi])
-        w = AnaPencere(self.kimlik, ozet, env, token, bagis, esl, rota, self.oncelik, self.takip)
+        w = AnaPencere(self.kimlik, ozet, env, token, bagis, esl, rota, self.oncelik, self.takip, self.rapor,
+                       self.bildirim)
         def kapat():
             try:
                 w.destroy()
@@ -132,6 +137,7 @@ class ArayuzTesti(unittest.TestCase):
         self.assertEqual(durumlar["Envanter Yönetimi"], modul_servisi.HAZIR)
         self.assertEqual(durumlar["Rota / Dağıtım Planı"], modul_servisi.HAZIR)       # Hafta 9
         self.assertEqual(durumlar["Yapay Zekâ Önerisi"], modul_servisi.HAZIR)         # Hafta 10
+        self.assertEqual(durumlar["Şeffaflık Raporu"], modul_servisi.HAZIR)           # Hafta 12
 
 
     def test_parola_sifirlama_ve_ilk_giriste_yeni_parola(self):
@@ -230,6 +236,35 @@ class ArayuzTesti(unittest.TestCase):
         sayfa = w.icerik.winfo_children()[0]
         self.assertFalse(sayfa.teslim_yetkisi)
         self.assertEqual([sayfa.defter.tab(t, "text") for t in sayfa.defter.tabs()], ["Bağış İzi", "Şeffaflık Özeti"])
+
+
+    def test_seffaflik_raporu_grafik_ve_csv(self):
+        import tempfile, os
+        w = self.pencere("kurum1")
+        w.sayfa_goster("rapor")
+        w.update()
+        sayfa = w.icerik.winfo_children()[0]
+        self.assertTrue(sayfa.kartlar["ortalama"].startswith("%"))
+        self.assertGreater(len(sayfa.g_malzeme.tuval.find_all()), 10)            # grafik çizildi
+        self.assertGreater(len(sayfa.t_malzeme.get_children()), 0)               # aynı verinin tablosu
+        with tempfile.TemporaryDirectory() as d:
+            yol = os.path.join(d, "nokta.csv")
+            self.assertGreater(sayfa.csv_kaydet("nokta", yol), 0)
+            self.assertTrue(os.path.getsize(yol) > 0)
+
+    def test_bildirimler_dugmesi_ve_okundu(self):
+        w = self.pencere("yonetici")
+        metin = w.b_bildirim.cget("text")
+        self.assertRegex(metin, r"Bildirimler \(\d+\)")
+        sayi = int(metin.split("(")[1].rstrip(")"))
+        pencere = w.bildirimleri_ac()
+        w.update()
+        ilk = pencere.tablo.get_children()[0]
+        pencere.tablo.selection_set(ilk)
+        pencere.okundu()
+        w.update()
+        self.assertEqual(w.b_bildirim.cget("text"), f"Bildirimler ({sayi - 1})" if sayi > 1 else "Bildirimler")
+        pencere.destroy()
 
 
 if __name__ == "__main__":

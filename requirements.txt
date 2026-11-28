@@ -1,9 +1,9 @@
 # Backend paketi (varlık, iş ve veri erişim katmanları) ayrı depodadır; doğrudan GitHub'dan kurulur.
-# Etiketli sürüme sabitlenir (semantic versioning): v0.9.0 = Hafta 11 (takip ve şeffaflık). Yeni hafta etiketlenince güncellenir.
+# Etiketli sürüme sabitlenir (semantic versioning): v0.10.0 = Hafta 12 (rapor ve bildirimler). Yeni hafta etiketlenince güncellenir.
 # Backend paketi yapay zekâ için resmi Anthropic SDK'sını (anthropic) bağımlılık olarak birlikte kurar.
 # Geliştirirken iki depo yan yana klonluysa bunun yerine:
 #   pip install -e ../Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend
-afet-lojistik-backend @ git+https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend.git@v0.9.0
+afet-lojistik-backend @ git+https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend.git@v0.10.0
 
 # Arayüz: Tkinter Python ile birlikte gelir, ek paket gerekmez.
 # Hafta 9: harita/rota ek paket gerektirmez (backend urllib ile istek atar, rota Tkinter Canvas'a çizilir).
