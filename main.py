@@ -54,6 +54,7 @@ try:
     from backend.services.oncelik_servisi import OncelikServisi
     from backend.services.ozet_servisi import OzetServisi
     from backend.services.rota_servisi import RotaServisi
+    from backend.services.takip_servisi import TakipServisi
 except ModuleNotFoundError as hata:
     if not (hata.name or "").startswith("backend"):
         raise
@@ -75,6 +76,7 @@ def main() -> None:
         eslestirme = EslestirmeServisi(baglanti, kimlik, envanter)
         rota = RotaServisi(baglanti, kimlik)       # anahtar: config.HARITA_API_ANAHTARI
         oncelik = OncelikServisi(baglanti, kimlik, eslestirme, rota)   # anahtar: config.LLM_API_ANAHTARI
+        takip = TakipServisi(baglanti, kimlik, eslestirme)
 
         bilgi = ""
         if kimlik.ilk_kurulum_mu():
@@ -84,7 +86,7 @@ def main() -> None:
             token = GirisPenceresi(kimlik, bilgi).calistir()
             if token is None:            # giriş penceresi kapatıldı
                 break
-            pencere = AnaPencere(kimlik, ozet, envanter, token, bagis, eslestirme, rota, oncelik)
+            pencere = AnaPencere(kimlik, ozet, envanter, token, bagis, eslestirme, rota, oncelik, takip)
             pencere.mainloop()
             if not pencere.cikis_yapildi:  # ana pencere X ile kapatıldı
                 kimlik.cikis_yap(token)

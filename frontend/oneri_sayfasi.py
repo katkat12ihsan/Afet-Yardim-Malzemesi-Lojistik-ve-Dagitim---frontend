@@ -62,6 +62,11 @@ class OneriSayfasi(tk.Frame):
         self._oneri_sekmesi()
         self._kayit_sekmesi()
         self.defter.bind("<<NotebookTabChanged>>", lambda _: self._kayitlari_doldur())
+        # Hafta 11 düzeltmesi: sayfa boş açılmasın. Bu oturumda üretilmiş son öneri varsa o,
+        # yoksa kural tabanlı ön izleme (yapay zekâya sorulmaz, kayıt yazılmaz).
+        ilk = self._cagir(servis.son_oneri) or self._cagir(servis.onizleme)
+        if ilk is not None:
+            self.goster(ilk)
 
     # ------------------------------------------------------------ sekmeler
     def _oneri_sekmesi(self) -> None:
@@ -190,6 +195,9 @@ class OneriSayfasi(tk.Frame):
         dagitimlar = self._cagir(self._servis.dagitimi_planla, t.talep_id, plaka, baslik="Planlanamadı")
         if dagitimlar:
             self._durum_yaz(f"{len(dagitimlar)} dağıtım planlandı: {t.nokta} — {t.malzeme}")
+            guncel = self._cagir(self._servis.onizleme)      # veri değişti: sıra güncel kural ön izlemesiyle
+            if guncel is not None:
+                self.goster(guncel)
             messagebox.showinfo("Planlandı", f"{len(dagitimlar)} dağıtım planlandı. Rota / Dağıtım Planı "
                                              "sayfasından yola çıkarabilirsiniz.", parent=self)
 

@@ -10,6 +10,7 @@ Hafta 7: Bağış Girişi (frontend/bagis_sayfasi.py) ve İhtiyaç Eşleştirme 
 Hafta 8: panelde modül durumu (Hazır/Kısmen/Planlandı); "Rota / Dağıtım Planı" Dağıtımlar sekmesini açar.
 Hafta 9: "Rota / Dağıtım Planı" kendi sayfası (frontend/rota_sayfasi.py): harita/rota API.
 Hafta 10: "Yapay Zekâ Önerisi" sayfası (frontend/oneri_sayfasi.py): dağıtım önceliği.
+Hafta 11: "Takip" sayfası (frontend/takip_sayfasi.py): teslim onayı, bağış izi, şeffaflık özeti.
 
 Frontend veritabanını tanımaz; yalnızca backend servislerini kullanır.
 Servis nesneleri ve oturum token'ı dışarıdan (main.py) verilir.
@@ -31,6 +32,7 @@ from backend.services.kimlik_servisi import KimlikServisi
 from backend.services.oncelik_servisi import OncelikServisi
 from backend.services.ozet_servisi import OzetServisi
 from backend.services.rota_servisi import RotaServisi
+from backend.services.takip_servisi import TakipServisi
 from backend.services.yetki import erisebilir_mi
 from frontend.bagis_sayfasi import BagisSayfasi
 from frontend.envanter_sayfasi import EnvanterSayfasi
@@ -38,6 +40,7 @@ from frontend.ihtiyac_sayfasi import IhtiyacSayfasi
 from frontend.kullanicilar_sayfasi import KullanicilarSayfasi
 from frontend.oneri_sayfasi import OneriSayfasi
 from frontend.rota_sayfasi import RotaSayfasi
+from frontend.takip_sayfasi import TakipSayfasi
 
 RENK_UST = "#b71c1c"
 RENK_MENU = "#263238"
@@ -49,7 +52,8 @@ class AnaPencere(tk.Tk):
     def __init__(self, kimlik: KimlikServisi, ozet_servisi: OzetServisi,
                  envanter_servisi: EnvanterServisi, token: str,
                  bagis_servisi: BagisServisi, eslestirme_servisi: EslestirmeServisi,
-                 rota_servisi: RotaServisi, oncelik_servisi: OncelikServisi) -> None:
+                 rota_servisi: RotaServisi, oncelik_servisi: OncelikServisi,
+                 takip_servisi: TakipServisi) -> None:
         super().__init__()
         self._kimlik = kimlik
         self._ozet_servisi = ozet_servisi
@@ -58,6 +62,7 @@ class AnaPencere(tk.Tk):
         self._eslestirme_servisi = eslestirme_servisi
         self._rota_servisi = rota_servisi
         self._oncelik_servisi = oncelik_servisi
+        self._takip_servisi = takip_servisi
         self._kapaniyor = False
         self._token = token
         self.cikis_yapildi = False           # main.py: True ise giriş ekranına döner
@@ -168,12 +173,16 @@ class AnaPencere(tk.Tk):
             self._durum_yaz("İhtiyaç Eşleştirme")
         elif anahtar == "dagitim":
             RotaSayfasi(self.icerik, self._rota_servisi, self._eslestirme_servisi, self._token, self.kullanici,
-                        self._oturum_bitti, self._durum_yaz).pack(fill=tk.BOTH, expand=True)
+                        self._oturum_bitti, self._durum_yaz, self._takip_servisi).pack(fill=tk.BOTH, expand=True)
             self._durum_yaz("Rota / Dağıtım Planı")
         elif anahtar == "oneri":
             OneriSayfasi(self.icerik, self._oncelik_servisi, self._token, self.kullanici,
                          self._oturum_bitti, self._durum_yaz).pack(fill=tk.BOTH, expand=True)
             self._durum_yaz("Yapay Zekâ Önerisi")
+        elif anahtar == "takip":
+            TakipSayfasi(self.icerik, self._takip_servisi, self._token, self.kullanici,
+                         self._oturum_bitti, self._durum_yaz).pack(fill=tk.BOTH, expand=True)
+            self._durum_yaz("Takip ve Şeffaflık")
         else:
             self._yer_tutucu_sayfa(modul_servisi.modul_bul(anahtar))
 

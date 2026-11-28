@@ -2,6 +2,20 @@
 
 Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kuralına uyar ve backend ile aynı numarayı kullanır: frontend `v0.6.0`, backend `v0.6.0` ile çalışır (`requirements.txt` bu etiketi kurar).
 
+## [0.9.0] — 28.11.2026 · Hafta 11 · Takip ve Şeffaflık (etiket: `v0.9.0`, backend `v0.9.0`)
+
+### Eklenenler
+- **Takip ve Şeffaflık** sayfası (`frontend/takip_sayfasi.py`): Teslim Onayı (yoldaki dağıtımlar, teslim edilenler: sonuç, sağlam/hasarlı/kayıp, açıklama), Bağış İzi (takip kodu `BG-00012` ya da listeden; her kalem hangi noktaya gitti, teslim sonucu, ne kadarı depoda; FIFO notu), Şeffaflık Özeti (malzeme bazında; ulaşma oranı). Depo rolünde Teslim Onayı sekmesi yok.
+- **Teslim Onayı** penceresi (`frontend/teslim_penceresi.py`): teslim alan (görev/birim), zaman, kalem kalem sağlam/hasarlı, açıklama; hata pencere kapanmadan.
+- Arayüz testleri: teslim onayı (hata → düzelt → onay), bağış izi, özet; Depo rolünde teslim sekmesi yok. Toplam 9.
+
+### Değişenler
+- Rota / Dağıtım Planı'ndaki **Teslim Edildi** teslim onayı penceresini açar; İhtiyaç sayfasındaki onaysız teslim düğmesi kaldırıldı.
+- `requirements.txt` backend'i `@v0.9.0`'a sabitler.
+
+### Düzeltilenler
+- Yapay Zekâ Önerisi sayfası boş açılıyordu: açılışta oturumdaki son öneri ya da kural tabanlı ön izleme; dağıtım planlanınca sıra yenilenir.
+
 ## [0.8.0] — 27.11.2026 · Hafta 10 · Yapay Zekâ Önerisi (etiket: `v0.8.0`, backend `v0.8.0`)
 
 ### Eklenenler
