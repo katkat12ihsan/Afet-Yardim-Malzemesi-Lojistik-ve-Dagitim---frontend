@@ -104,26 +104,27 @@ class TakipSayfasi(tk.Frame):
         govde.pack(fill=tk.BOTH, expand=True, pady=(6, 0))
         sol = tk.Frame(govde, bg="white", width=300)
         sol.pack(side=tk.LEFT, fill=tk.Y)
-        self.t_bagis = tablo(sol, (("kod", "Kod", 75), ("tarih", "Tarih", 70, "center"), ("bagisci", "Bağışçı", 140)),
+        self.t_bagis = tablo(sol, (("kod", "Kod", 72), ("tarih", "Tarih", 78, "center"), ("bagisci", "Bağışçı", 100)),
                              yukseklik=12)
         self.t_bagis.bind("<<TreeviewSelect>>", lambda _: self._secili_izi_goster())
         sag = tk.Frame(govde, bg="white", padx=10)
         sag.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        self.l_iz_baslik = tk.Label(sag, bg="white", font=("Segoe UI", 10, "bold"), anchor="w", justify=tk.LEFT)
+        self.l_iz_baslik = tk.Label(sag, bg="white", font=("Segoe UI", 10, "bold"), anchor="w", justify=tk.LEFT,
+                                    wraplength=460)
         self.l_iz_baslik.pack(fill=tk.X)
         cerceve = tk.Frame(sag, bg="white")
         cerceve.pack(fill=tk.BOTH, expand=True)
         self.t_iz = ttk.Treeview(cerceve, columns=("miktar", "nereye", "durum"), height=11)
         self.t_iz.heading("#0", text="Malzeme / hedef")
-        self.t_iz.column("#0", width=200)
-        for anahtar, baslik, gen in (("miktar", "Miktar", 75), ("nereye", "Nereye", 140), ("durum", "Durum", 120)):
+        self.t_iz.column("#0", width=150)
+        for anahtar, baslik, gen in (("miktar", "Miktar", 75), ("nereye", "Nereye", 125), ("durum", "Durum", 115)):
             self.t_iz.heading(anahtar, text=baslik)
             self.t_iz.column(anahtar, width=gen)
         self.t_iz.tag_configure("kalem", font=("Segoe UI", 9, "bold"))
         for sonuc, renk in SONUC_RENGI.items():
             self.t_iz.tag_configure(sonuc, foreground=renk)
         self.t_iz.pack(fill=tk.BOTH, expand=True)
-        self.l_iz_not = tk.Label(sag, bg="white", fg="#607d8b", font=("Segoe UI", 8), wraplength=480, justify=tk.LEFT)
+        self.l_iz_not = tk.Label(sag, bg="white", fg="#607d8b", font=("Segoe UI", 8), wraplength=440, justify=tk.LEFT)
         self.l_iz_not.pack(anchor="w")
 
     def _bagislari_doldur(self) -> None:
