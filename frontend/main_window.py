@@ -11,6 +11,7 @@ Hafta 8: panelde modül durumu (Hazır/Kısmen/Planlandı); "Rota / Dağıtım P
 Hafta 9: "Rota / Dağıtım Planı" kendi sayfası (frontend/rota_sayfasi.py): harita/rota API.
 Hafta 10: "Yapay Zekâ Önerisi" sayfası (frontend/oneri_sayfasi.py): dağıtım önceliği.
 Hafta 11: "Takip" sayfası (frontend/takip_sayfasi.py): teslim onayı, bağış izi, şeffaflık özeti.
+Hafta 12: "Şeffaflık Raporu" sayfası (frontend/rapor_sayfasi.py) ve üst bantta bildirimler (dakikada bir güncellenir).
 
 Frontend veritabanını tanımaz; yalnızca backend servislerini kullanır.
 Servis nesneleri ve oturum token'ı dışarıdan (main.py) verilir.
@@ -33,6 +34,8 @@ from backend.services.oncelik_servisi import OncelikServisi
 from backend.services.ozet_servisi import OzetServisi
 from backend.services.rota_servisi import RotaServisi
 from backend.services.takip_servisi import TakipServisi
+from backend.services.rapor_servisi import RaporServisi
+from backend.services.bildirim_servisi import BildirimServisi
 from backend.services.yetki import erisebilir_mi
 from frontend.bagis_sayfasi import BagisSayfasi
 from frontend.envanter_sayfasi import EnvanterSayfasi
@@ -41,6 +44,8 @@ from frontend.kullanicilar_sayfasi import KullanicilarSayfasi
 from frontend.oneri_sayfasi import OneriSayfasi
 from frontend.rota_sayfasi import RotaSayfasi
 from frontend.takip_sayfasi import TakipSayfasi
+from frontend.rapor_sayfasi import RaporSayfasi
+from frontend.bildirim_penceresi import BILDIRIM_ARALIK_MS, BildirimPenceresi
 
 RENK_UST = "#b71c1c"
 RENK_MENU = "#263238"
@@ -53,7 +58,8 @@ class AnaPencere(tk.Tk):
                  envanter_servisi: EnvanterServisi, token: str,
                  bagis_servisi: BagisServisi, eslestirme_servisi: EslestirmeServisi,
                  rota_servisi: RotaServisi, oncelik_servisi: OncelikServisi,
-                 takip_servisi: TakipServisi) -> None:
+                 takip_servisi: TakipServisi, rapor_servisi: RaporServisi,
+                 bildirim_servisi: BildirimServisi) -> None:
         super().__init__()
         self._kimlik = kimlik
         self._ozet_servisi = ozet_servisi
@@ -63,6 +69,9 @@ class AnaPencere(tk.Tk):
         self._rota_servisi = rota_servisi
         self._oncelik_servisi = oncelik_servisi
         self._takip_servisi = takip_servisi
+        self._rapor_servisi = rapor_servisi
+        self._bildirim_servisi = bildirim_servisi
+        self._bildirim_zamanlayici = None
         self._kapaniyor = False
         self._token = token
         self.cikis_yapildi = False           # main.py: True ise giriş ekranına döner
@@ -87,8 +96,43 @@ class AnaPencere(tk.Tk):
         tk.Button(bant, text="Çıkış Yap", command=self._cikis, relief=tk.FLAT, bd=0,
                   bg="#8e0000", fg="white", activebackground="#5f0000", activeforeground="white",
                   font=("Segoe UI", 9, "bold"), padx=12, pady=4).pack(side=tk.RIGHT, padx=16)
+        self.b_bildirim = tk.Button(bant, text="Bildirimler", command=self.bildirimleri_ac, relief=tk.FLAT, bd=0,
+                                    bg="#c62828", fg="white", activebackground="#8e0000", activeforeground="white",
+                                    font=("Segoe UI", 9, "bold"), padx=10, pady=4)
+        self.b_bildirim.pack(side=tk.RIGHT, padx=(0, 10))
         tk.Label(bant, text=f"{self.kullanici.ad_soyad}  ·  {self.kullanici.rol.value}",
-                 bg=RENK_UST, fg="#ffcdd2", font=("Segoe UI", 10)).pack(side=tk.RIGHT)
+                 bg=RENK_UST, fg="#ffcdd2", font=("Segoe UI", 10)).pack(side=tk.RIGHT, padx=(0, 10))
+        self.bildirim_sayisini_guncelle()
+
+    # ---------------------------------------------------------- bildirimler
+    def bildirim_sayisini_guncelle(self) -> None:
+        """Okunmamış bildirim sayısını düğmeye yazar ve kendini BILDIRIM_ARALIK_MS sonra yeniden planlar."""
+        try:
+            sayi = self._bildirim_servisi.okunmamis_sayisi(self._token)
+        except OturumGecersiz as hata:
+            self._oturum_bitti(str(hata))
+            return
+        except Exception:                      # bildirim hesabı ana pencereyi asla düşürmemeli
+            sayi = None
+        if sayi is not None and self.winfo_exists():
+            self.b_bildirim.configure(text=f"Bildirimler ({sayi})" if sayi else "Bildirimler",
+                                      bg="#ffb300" if sayi else "#c62828", fg="#0b0b0b" if sayi else "white")
+        if self._bildirim_zamanlayici is not None:
+            self.after_cancel(self._bildirim_zamanlayici)
+        self._bildirim_zamanlayici = self.after(BILDIRIM_ARALIK_MS, self.bildirim_sayisini_guncelle)
+
+    def bildirimleri_ac(self) -> BildirimPenceresi:
+        return BildirimPenceresi(self, self._bildirim_servisi, self._token, self._oturum_bitti,
+                                 self.sayfa_goster, self.bildirim_sayisini_guncelle)
+
+    def destroy(self) -> None:
+        if self._bildirim_zamanlayici is not None:
+            try:
+                self.after_cancel(self._bildirim_zamanlayici)
+            except tk.TclError:
+                pass
+            self._bildirim_zamanlayici = None
+        super().destroy()
 
     def _govde_olustur(self) -> None:
         govde = tk.Frame(self)
@@ -179,6 +223,9 @@ class AnaPencere(tk.Tk):
             OneriSayfasi(self.icerik, self._oncelik_servisi, self._token, self.kullanici,
                          self._oturum_bitti, self._durum_yaz).pack(fill=tk.BOTH, expand=True)
             self._durum_yaz("Yapay Zekâ Önerisi")
+        elif anahtar == "rapor":
+            RaporSayfasi(self.icerik, self._rapor_servisi, self._token, self.kullanici,
+                         self._oturum_bitti, self._durum_yaz).pack(fill=tk.BOTH, expand=True)
         elif anahtar == "takip":
             TakipSayfasi(self.icerik, self._takip_servisi, self._token, self.kullanici,
                          self._oturum_bitti, self._durum_yaz).pack(fill=tk.BOTH, expand=True)
