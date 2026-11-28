@@ -32,6 +32,7 @@ from backend.entegrasyon.harita_api import OrsIstemcisi  # noqa: E402
 from backend.services.rota_servisi import KAYNAK_TAHMIN, RotaServisi  # noqa: E402
 from backend.entegrasyon.yapay_zeka import ClaudeIstemcisi  # noqa: E402
 from backend.services.oncelik_servisi import OncelikServisi  # noqa: E402
+from backend.services.takip_servisi import TakipServisi  # noqa: E402
 from backend.services.yetki import erisebilir_mi  # noqa: E402
 from frontend.giris_penceresi import GirisPenceresi  # noqa: E402
 from frontend.main_window import AnaPencere  # noqa: E402
@@ -58,6 +59,7 @@ class ArayuzTesti(unittest.TestCase):
                          RotaServisi(cls.db, cls.kimlik, OrsIstemcisi("")))
         # Yapay zekâ: anahtarsız istemci -> testler Claude'a gitmez (kural tabanlı öneri)
         cls.oncelik = OncelikServisi(cls.db, cls.kimlik, cls.servisler[3], cls.servisler[4], ClaudeIstemcisi(""))
+        cls.takip = TakipServisi(cls.db, cls.kimlik, cls.servisler[3])
         cls.parola = {k: p for k, _, p, _, _ in KULLANICILAR}
 
     @classmethod
@@ -67,7 +69,7 @@ class ArayuzTesti(unittest.TestCase):
     def pencere(self, kadi):
         ozet, env, bagis, esl, rota = self.servisler
         token = self.kimlik.giris_yap(kadi, self.parola[kadi])
-        w = AnaPencere(self.kimlik, ozet, env, token, bagis, esl, rota, self.oncelik)
+        w = AnaPencere(self.kimlik, ozet, env, token, bagis, esl, rota, self.oncelik, self.takip)
         def kapat():
             try:
                 w.destroy()
@@ -176,6 +178,8 @@ class ArayuzTesti(unittest.TestCase):
         w.sayfa_goster("oneri")
         w.update()
         sayfa = w.icerik.winfo_children()[0]
+        self.assertGreater(len(sayfa.t_oneri.get_children()), 0)          # Hafta 11: boş açılmaz (ön izleme)
+        self.assertIn("ön izleme", sayfa.l_kaynak.cget("text"))
         sayfa.oneri_uret()
         self.assertEqual(str(sayfa.b_uret.cget("state")), "disabled")      # çalışırken düğme kilitli
         bitis = time.monotonic() + 10
@@ -192,6 +196,40 @@ class ArayuzTesti(unittest.TestCase):
         sayfa.defter.select(1)
         w.update()
         self.assertGreater(len(sayfa.t_kayit.get_children()), 0)          # şeffaflık kaydı
+
+
+    def test_takip_teslim_onayi_ve_bagis_izi(self):
+        """Takip: yoldaki dağıtım için teslim onayı penceresi; bağış izi takip koduyla."""
+        w = self.pencere("kurum1")
+        w.sayfa_goster("takip")
+        w.update()
+        sayfa = w.icerik.winfo_children()[0]
+        yolda = sayfa.t_yolda.get_children()
+        self.assertEqual(len(yolda), 1)
+        pencere = sayfa.teslim_penceresi(int(yolda[0]))
+        w.update()
+        pencere.kaydet()                                                  # teslim alan boş -> hata, pencere açık
+        self.assertIn("3-80", pencere.l_hata.cget("text"))
+        pencere.e_alan.insert(0, "Kriz masası sorumlusu")
+        pencere.kaydet()
+        w.update()
+        self.assertEqual(sayfa.t_yolda.get_children(), ())
+        self.assertEqual(sayfa.t_teslim.set(sayfa.t_teslim.get_children()[0], "sonuc"), "Tam")
+        sayfa.defter.select(1)
+        w.update()
+        sayfa.izi_goster("BG-00001")
+        self.assertGreater(len(sayfa.t_iz.get_children()), 0)
+        sayfa.defter.select(2)
+        w.update()
+        self.assertGreater(len(sayfa.t_ozet.get_children()), 0)
+
+    def test_depo_rolunde_teslim_sekmesi_yok(self):
+        w = self.pencere("depo1")
+        w.sayfa_goster("takip")
+        w.update()
+        sayfa = w.icerik.winfo_children()[0]
+        self.assertFalse(sayfa.teslim_yetkisi)
+        self.assertEqual([sayfa.defter.tab(t, "text") for t in sayfa.defter.tabs()], ["Bağış İzi", "Şeffaflık Özeti"])
 
 
 if __name__ == "__main__":
