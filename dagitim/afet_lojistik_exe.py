@@ -67,6 +67,7 @@ def kontrol() -> None:
     satirlar.append(f"Yapay zekâ API anahtarı: {'tanımlı' if config.LLM_API_ANAHTARI else 'yok'} "
                     f"(model {config.LLM_MODEL})")
     satirlar.append(f"Veritabanı: {config.VERITABANI_YOLU}")
+    satirlar += [f"Ayar uyarısı: {u}" for u in config.AYAR_UYARILARI] or ["Ayarlar: geçerli"]
     hedef = VERI_KLASORU / "exe_kontrol.txt"
     hedef.parent.mkdir(parents=True, exist_ok=True)
     hedef.write_text("\n".join(satirlar) + "\n", encoding="utf-8")
