@@ -147,10 +147,12 @@ class TakipSayfasi(tk.Frame):
         for k in iz.kalemler:
             ust = self.t_iz.insert("", tk.END, text=k.malzeme, open=True, tags=("kalem",),
                                    values=(f"{sayi_yaz(k.miktar)} {k.birim}", "",
-                                           f"ulaşan {sayi_yaz(k.teslim_noktasina_ulasan)}"))
+                                           f"sağlam ulaşan {sayi_yaz(k.teslim_noktasina_ulasan)}"))
             for s in k.dagilim:
                 if s.tur == "dagitim":
                     hedef, durum = f"{s.nokta}", s.durum + (f" · {s.teslim_sonucu}" if s.teslim_sonucu else "")
+                    if s.saglam is not None and abs(s.saglam - s.miktar) > 1e-9:     # H13-3: eksik/hasarlı
+                        durum += f" (sağlam {sayi_yaz(s.saglam)})"
                 elif s.tur == "depoda":
                     hedef, durum = "depoda", "bekliyor"
                 else:
