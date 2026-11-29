@@ -8,7 +8,7 @@ Bağış malzemelerinin envanterini yönetip ihtiyaç noktalarına dağıtımı 
 | **Frontend (bu depo)** | Tkinter arayüzü (`frontend/`) ve başlangıç noktası (`main.py`) |
 
 > Bilgisayar Uygulamaları I — Proje Tabanlı Öğrenme dersi projesi · İhsan Katkat (251161036)
-> Durum: **Hafta 12 — Dağıtım Raporu ve Bildirimler [`v0.10.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---frontend/tree/v0.10.0)** (backend de `v0.10.0`) · vize sürümü [`v0.6.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---frontend/tree/v0.6.0) · [Değişiklik günlüğü](CHANGELOG.md)
+> Durum: **Hafta 13 — Test ve Hata Ayıklama [`v0.11.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---frontend/tree/v0.11.0)** (backend de `v0.11.0`: 227 test, [test raporu](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/blob/main/docs/Test-Raporu.md), [hata kaydı](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/blob/main/docs/Hata-Kaydi.md)) · vize sürümü [`v0.6.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---frontend/tree/v0.6.0) · [Değişiklik günlüğü](CHANGELOG.md)
 
 ## Kurulum ve çalıştırma
 
@@ -24,7 +24,7 @@ Gereksinim: Python 3.10+ ve Git (backend paketi GitHub'dan kurulur).
 | `guncelle.bat` | Backend deposuna yeni hafta gönderildiğinde: backend'i `requirements.txt`'teki sürüme günceller, şemayı yükseltir |
 | `demo.bat` | **Vize/sınıf demosu:** ayrı bir demo veritabanını (`%USERPROFILE%\AfetLojistik\demo.db`) her açılışta temiz örnek veriyle kurar. Gerçek veritabanına dokunmaz. Adımlar: [Demo senaryosu](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/blob/main/docs/Demo-Senaryosu.md) |
 
-> **Sürüm sabitleme:** `requirements.txt` backend'i etiketli sürümden kurar (`...backend.git@v0.10.0`). Böylece etiketli sürümün kodu her kurulumda aynıdır; yeni hafta etiketlenince bu satır da güncellenir.
+> **Sürüm sabitleme:** `requirements.txt` backend'i etiketli sürümden kurar (`...backend.git@v0.11.0`). Böylece etiketli sürümün kodu her kurulumda aynıdır; yeni hafta etiketlenince bu satır da güncellenir.
 
 > **Neden `.venv`?** Backend ayrı bir depodadır ve bu projenin `.venv` sanal ortamına paket olarak kuruludur; genel Python onu görmez. `main.py` bu yüzden açılışta backend'i bulamazsa `.venv` ile yeniden başlar. **"Backend paketi bulunamadı"** uyarısı yalnızca `.venv` hiç kurulmamışsa çıkar; çözüm `baslat.bat`'ı bir kez çalıştırmaktır.
 
@@ -84,7 +84,7 @@ baslat.bat               çift tıkla aç (ilk seferde kurulum)
 guncelle.bat             backend'i requirements.txt'teki sürüme güncelle
 demo.bat                 vize demosu: ayrı demo veritabanı, temiz örnek veri
 CHANGELOG.md             sürümler ve değişiklikler
-tests/test_arayuz.py     arayüz testi: her rol/sayfa/sekme, parola sıfırlama, rota, yapay zekâ, takip, rapor ve bildirimler (11 test)
+tests/test_arayuz.py     arayüz testi: her rol/sayfa/sekme, parola sıfırlama, rota, yapay zekâ, takip, rapor, bildirimler, beklenmeyen hata (13 test)
 main.py                  başlangıç noktası: giriş -> ana pencere -> çıkış -> giriş
 frontend/
   giris_penceresi.py     giriş / kayıt penceresi
@@ -100,8 +100,9 @@ frontend/
   rapor_sayfasi.py       şeffaflık raporu: kartlar, grafikler, dökümler, israf, CSV
   grafik.py              Canvas çubuk grafik (ek paket yok)
   bildirim_penceresi.py  bildirimler penceresi
+  hata_yakalayici.py     beklenmeyen hata: mesaj + hata.log (exe'de konsol yok)
   ortak.py               sayfaların ortak tablo/biçim yardımcıları
-requirements.txt         backend paketi (GitHub, etiketli sürüm @v0.10.0; anthropic ile birlikte)
+requirements.txt         backend paketi (GitHub, etiketli sürüm @v0.11.0; anthropic ile birlikte)
 ```
 
 **Kural:** Frontend veritabanına doğrudan erişmez; yalnızca `backend.services` (KimlikServisi, OzetServisi, EnvanterServisi, BagisServisi, EslestirmeServisi, modül planı) ve `backend.models` kullanır. Yetki kontrolü arayüzde değil backend'de yapılır; menüdeki kilit yalnızca kullanım kolaylığıdır.
