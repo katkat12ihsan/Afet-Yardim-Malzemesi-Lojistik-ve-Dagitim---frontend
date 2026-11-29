@@ -63,11 +63,13 @@ except ModuleNotFoundError as hata:
     _venv_ile_yeniden_baslat()   # .venv varsa buradan geri dönmez
     _backend_bulunamadi()
 
+from frontend import hata_yakalayici
 from frontend.giris_penceresi import GirisPenceresi
 from frontend.main_window import AnaPencere
 
 
 def main() -> None:
+    hata_yakalayici.kur()            # Hafta 13: beklenmeyen hata -> mesaj + hata.log (exe'de konsol yok)
     baglanti = baglanti_ac()
     try:
         migrasyonlari_uygula(baglanti)  # şema güncel değilse günceller
