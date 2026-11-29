@@ -89,19 +89,19 @@ class EnvanterSayfasi(tk.Frame):
         self._kategori_id = {k.ad: k.id for k in kategoriler}
 
         tk.Label(cubuk, text="Depo", bg="white").pack(side=tk.LEFT)
-        self.c_depo = ttk.Combobox(cubuk, values=list(self._depo_id), state="readonly", width=30)
+        self.c_depo = ttk.Combobox(cubuk, values=list(self._depo_id), state="readonly", width=23)
         if depolar:
             self.c_depo.current(0)
         if len(depolar) == 1:                       # Depo görevlisi: yalnızca kendi deposu
             self.c_depo.configure(state="disabled")
-        self.c_depo.pack(side=tk.LEFT, padx=(4, 14))
+        self.c_depo.pack(side=tk.LEFT, padx=(4, 10))
         tk.Label(cubuk, text="Kategori", bg="white").pack(side=tk.LEFT)
         self.c_kategori = ttk.Combobox(cubuk, values=[TUMU, *self._kategori_id], state="readonly", width=12)
         self.c_kategori.current(0)
-        self.c_kategori.pack(side=tk.LEFT, padx=(4, 14))
+        self.c_kategori.pack(side=tk.LEFT, padx=(4, 10))
         tk.Label(cubuk, text="Ara", bg="white").pack(side=tk.LEFT)
-        self.e_ara = ttk.Entry(cubuk, width=16)
-        self.e_ara.pack(side=tk.LEFT, padx=(4, 14))
+        self.e_ara = ttk.Entry(cubuk, width=14)
+        self.e_ara.pack(side=tk.LEFT, padx=(4, 10))
         self.v_kritik = tk.BooleanVar(value=False)
         ttk.Checkbutton(cubuk, text="Kritik/tükenen", variable=self.v_kritik,
                         command=self.yenile).pack(side=tk.LEFT)

@@ -80,7 +80,7 @@ class AnaPencere(tk.Tk):
         self.kullanici = kimlik.oturum_dogrula(token)
 
         self.title(config.UYGULAMA_ADI)
-        self.geometry("1040x640")
+        self.geometry("1120x700")            # Hafta 14: 1366x768 ekrana sığar; grafikler ve tablolar kesilmez
         self.minsize(860, 540)
 
         self._menu_butonlari: dict[str, tk.Button] = {}
@@ -141,7 +141,7 @@ class AnaPencere(tk.Tk):
         govde = tk.Frame(self)
         govde.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
-        menu = tk.Frame(govde, bg=RENK_MENU, width=210)
+        menu = tk.Frame(govde, bg=RENK_MENU, width=228)       # Hafta 14: "(kilitli)" kesilmesin
         menu.pack(side=tk.LEFT, fill=tk.Y)
         menu.pack_propagate(False)
 

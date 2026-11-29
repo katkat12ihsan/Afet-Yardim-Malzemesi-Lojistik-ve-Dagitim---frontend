@@ -42,7 +42,9 @@ class GirisPenceresi(tk.Tk):
 
         self.govde = tk.Frame(self, bg="white")
         self.govde.pack(fill=tk.BOTH, expand=True, padx=36, pady=20)
-        self.mesaj = tk.Label(self, text=bilgi, bg="white", fg="#2e7d32", wraplength=370,
+        # Hafta 14: ayar uyarısı (H14-2) bilgi yeşiliyle değil turuncuyla görünsün
+        renk = "#e65100" if "uyarı" in bilgi.lower() else "#2e7d32"
+        self.mesaj = tk.Label(self, text=bilgi, bg="white", fg=renk, wraplength=370,
                               justify=tk.LEFT, font=("Segoe UI", 9))
         self.mesaj.pack(side=tk.BOTTOM, pady=(0, 16))
         self._giris_formu()
