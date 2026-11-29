@@ -53,8 +53,8 @@ def beklenmeyen_hata(pencere: tk.Misc, tur, deger, iz) -> None:
     try:
         messagebox.showerror(
             "Beklenmeyen hata",
-            "İşlem tamamlanamadı; beklenmeyen bir hata oluştu. Veriler değiştirilmedi "
-            "(her işlem ya tamamen yapılır ya hiç yapılmaz).\n\n"
+            "İşlem tamamlanamadı; beklenmeyen bir hata oluştu. Veritabanı kayıtları yarım "
+            "kalmaz (her işlem ya tamamen yapılır ya hiç yapılmaz); ekranı yenileyip kontrol edin.\n\n"
             f"Hata: {tur.__name__}: {deger}{ek}",
             parent=pencere)
     except tk.TclError:
