@@ -14,7 +14,7 @@ from typing import Callable, Optional
 from backend.services.hatalar import IsKuraliHatasi, OturumGecersiz
 from backend.services.takip_servisi import TakipServisi
 
-from frontend.ortak import sayi_yaz
+from frontend.ortak import klavye, sayi_yaz
 
 
 class TeslimPenceresi(tk.Toplevel):
@@ -80,8 +80,7 @@ class TeslimPenceresi(tk.Toplevel):
         alt.pack(fill=tk.X, pady=(8, 0))
         ttk.Button(alt, text="Teslimi Onayla", command=self.kaydet).pack(side=tk.RIGHT)
         ttk.Button(alt, text="Vazgeç", command=self.destroy).pack(side=tk.RIGHT, padx=8)
-        self.bind("<Return>", lambda _: self.kaydet())
-        self.e_alan.focus_set()
+        klavye(self, self.kaydet, self.e_alan)
         self.grab_set()
 
     def _tarih(self) -> Optional[datetime]:

@@ -46,6 +46,7 @@ def _backend_bulunamadi() -> None:
 
 
 try:
+    from backend import config
     from backend.data.database import baglanti_ac, migrasyonlari_uygula
     from backend.services.bagis_servisi import BagisServisi
     from backend.services.envanter_servisi import EnvanterServisi
@@ -88,6 +89,8 @@ def main() -> None:
         if kimlik.ilk_kurulum_mu():
             bilgi = ("Sistemde hiç kullanıcı yok. Kayıt ol ekranından ilk Yönetici hesabını "
                      "açın ya da örnek kullanıcılar için: python -m backend.data.kurulum --ornek-veri")
+        if config.AYAR_UYARILARI:        # Hafta 14 (H14-2): .env'de yanlış değer -> varsayılan + uyarı
+            bilgi = (bilgi + "\n" if bilgi else "") + "Ayar uyarısı: " + " ".join(config.AYAR_UYARILARI)
         while True:
             token = GirisPenceresi(kimlik, bilgi).calistir()
             if token is None:            # giriş penceresi kapatıldı

@@ -18,7 +18,7 @@ from backend.models import DagitimDurumu, Kullanici
 from backend.services.eslestirme_servisi import EslestirmeOnerisi, EslestirmeServisi, OneriSatiri, TalepBilgisi
 from backend.services.hatalar import IsKuraliHatasi, OturumGecersiz
 
-from frontend.ortak import ONCELIK_ADI, ServisCagirici, bilgi, sayi_yaz, tablo, tarih_yaz
+from frontend.ortak import ONCELIK_ADI, ServisCagirici, bilgi, klavye, sayi_yaz, tablo, tarih_yaz
 
 DURUM_RENGI = {"Bekliyor": "#c62828", "Kısmen karşılandı": "#ef6c00", "Karşılandı": "#2e7d32", "İptal": "#90a4ae",
                "Planlandı": "#1565c0", "Yolda": "#ef6c00", "Teslim edildi": "#2e7d32",
@@ -222,6 +222,7 @@ class IhtiyacSayfasi(tk.Frame):
         satir.pack(fill=tk.X, pady=(8, 0))
         ttk.Button(satir, text="Kaydet", command=kaydet).pack(side=tk.RIGHT)
         ttk.Button(satir, text="Vazgeç", command=p.destroy).pack(side=tk.RIGHT, padx=8)
+        klavye(p, kaydet, c_nokta)
         p.grab_set()
 
     def _talep_iptal(self) -> None:

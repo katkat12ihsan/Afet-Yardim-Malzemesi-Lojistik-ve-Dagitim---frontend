@@ -53,6 +53,8 @@ RENK_MENU_SECILI = "#37474f"
 RENK_MENU_KILITLI = "#78909c"
 
 
+KISA_AD = "Afet Yardım Lojistik"
+
 class AnaPencere(tk.Tk):
     def __init__(self, kimlik: KimlikServisi, ozet_servisi: OzetServisi,
                  envanter_servisi: EnvanterServisi, token: str,
@@ -78,7 +80,7 @@ class AnaPencere(tk.Tk):
         self.kullanici = kimlik.oturum_dogrula(token)
 
         self.title(config.UYGULAMA_ADI)
-        self.geometry("1040x640")
+        self.geometry("1120x700")            # Hafta 14: 1366x768 ekrana sığar; grafikler ve tablolar kesilmez
         self.minsize(860, 540)
 
         self._menu_butonlari: dict[str, tk.Button] = {}
@@ -91,7 +93,8 @@ class AnaPencere(tk.Tk):
     def _ust_bant_olustur(self) -> None:
         bant = tk.Frame(self, bg=RENK_UST, height=56)
         bant.pack(side=tk.TOP, fill=tk.X)
-        tk.Label(bant, text=config.UYGULAMA_ADI, bg=RENK_UST, fg="white",
+        # Hafta 14: bantta kısa ad (tam ad pencere başlığında); 1040 px'te kullanıcı adı ve rol kesilmesin
+        tk.Label(bant, text=KISA_AD, bg=RENK_UST, fg="white",
                  font=("Segoe UI", 15, "bold")).pack(side=tk.LEFT, padx=16, pady=12)
         tk.Button(bant, text="Çıkış Yap", command=self._cikis, relief=tk.FLAT, bd=0,
                   bg="#8e0000", fg="white", activebackground="#5f0000", activeforeground="white",
@@ -138,7 +141,7 @@ class AnaPencere(tk.Tk):
         govde = tk.Frame(self)
         govde.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
-        menu = tk.Frame(govde, bg=RENK_MENU, width=210)
+        menu = tk.Frame(govde, bg=RENK_MENU, width=228)       # Hafta 14: "(kilitli)" kesilmesin
         menu.pack(side=tk.LEFT, fill=tk.Y)
         menu.pack_propagate(False)
 

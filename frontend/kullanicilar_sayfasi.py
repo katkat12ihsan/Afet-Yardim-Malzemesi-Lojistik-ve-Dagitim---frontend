@@ -19,6 +19,7 @@ from typing import Callable, Optional
 from backend.models import Kullanici, Rol
 from backend.services.hatalar import IsKuraliHatasi, OturumGecersiz
 from backend.services.kimlik_servisi import KimlikServisi
+from frontend.ortak import klavye
 
 
 class KullanicilarSayfasi(tk.Frame):
@@ -189,6 +190,7 @@ class KullanicilarSayfasi(tk.Frame):
         l_kopya.pack(side=tk.LEFT)
         ttk.Button(satir, text="Kapat", command=p.destroy).pack(side=tk.RIGHT)
         ttk.Button(satir, text="Panoya Kopyala", command=kopyala).pack(side=tk.RIGHT, padx=8)
+        klavye(p)
         p.grab_set()
 
     # ----------------------------------------------------- rol penceresi
@@ -259,5 +261,5 @@ class KullanicilarSayfasi(tk.Frame):
         satir.pack(fill=tk.X, pady=(10, 0))
         ttk.Button(satir, text="Kaydet", command=kaydet).pack(side=tk.RIGHT)
         ttk.Button(satir, text="Vazgeç", command=p.destroy).pack(side=tk.RIGHT, padx=8)
-        p.bind("<Return>", lambda _: kaydet())
+        klavye(p, kaydet)
         p.grab_set()

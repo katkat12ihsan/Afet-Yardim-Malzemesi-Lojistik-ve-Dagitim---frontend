@@ -2,6 +2,23 @@
 
 Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kuralına uyar ve backend ile aynı numarayı kullanır: frontend `v0.6.0`, backend `v0.6.0` ile çalışır (`requirements.txt` bu etiketi kurar).
 
+## [0.12.0] — 29.11.2026 · Hafta 14 · Dokümantasyon, Arayüz İyileştirme ve Dağıtım Hazırlığı (etiket: `v0.12.0`, backend `v0.12.0`)
+
+### Eklenenler
+- **`dagitim/`**: exe derleme betiği depoda (`exe_derle.ps1`: ayrı sanal ortam, `requirements.txt`'deki etiketli backend, sabit PyInstaller 6.22.3, sürüm bilgisi backend'den, exe `--kontrol` ile doğrulanır), `afet_lojistik_exe.py` (exe başlangıç noktası), `surum_dosyasi.py`, `README.md` (dağıtım seçenekleri, olası sorunlar). Önceden derleme yalnızca geliştiricinin bilgisayarındaydı.
+- `ortak.klavye`: her iletişim penceresinde **Enter kaydeder, Esc kapatır**, imleç ilk alanda (envanter hareketi, yeni talep, rol, geçici parola, teslim, bildirimler).
+- README: hızlı başlangıç (kullanıcı / değerlendirici / geliştirici), ayarlar ve gizli bilgiler, erişilebilirlik, sorun giderme. Kurulum adımları temiz bir klasörde GitHub'dan sıfırdan denendi.
+- Arayüz testleri: arama + Enter/Esc; `main.py` ve `dagitim` betikleri derlenir. Toplam 15.
+
+### Değişenler
+- Envanter araması Türkçe karakter ve büyük/küçük harf gözetmez, kategori adıyla da arar (backend); Esc temizler, sonuç yoksa ne yazılacağını söyler.
+- Pencere 1120×700 (1366×768 ekrana sığar): rapor grafiği, öneri sütunları ve durum çubuğu kesilmiyor; üst bantta kısa ad, yan menüde "(kilitli)" taşmıyor.
+- Giriş ekranında ayar uyarısı (backend H14-2: `.env`'de geçersiz değer → varsayılan + uyarı), exe `--kontrol` raporunda da.
+- `requirements.txt` backend'i `@v0.12.0`'a sabitler.
+
+### Düzeltilenler
+- **H14-3** `main.py` sözdizimi hatası (yalnızca `hafta-14` dalında; temiz ortam denemesi buldu, sürüme girmedi).
+
 ## [0.11.0] — 29.11.2026 · Hafta 13 · Test ve Hata Ayıklama (etiket: `v0.11.0`, backend `v0.11.0`)
 
 ### Düzeltilenler

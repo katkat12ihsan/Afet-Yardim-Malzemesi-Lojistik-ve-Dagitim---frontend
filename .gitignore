@@ -28,3 +28,6 @@ dist/
 .idea/
 Thumbs.db
 desktop.ini
+
+# Exe derleme ortamı (dagitim/exe_derle.ps1)
+dagitim/.derle-venv/
