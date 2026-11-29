@@ -2,6 +2,14 @@
 
 Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kuralına uyar ve backend ile aynı numarayı kullanır: frontend `v0.6.0`, backend `v0.6.0` ile çalışır (`requirements.txt` bu etiketi kurar).
 
+## [1.0.0] — 29.11.2026 · Hafta 15 · FİNAL SÜRÜM (etiket: `v1.0.0`, backend `v1.0.0`)
+
+### Değişenler
+- Ana Panel açıklaması satır kırar (1120 px'te iki yandan kesiliyordu; final GUI provasında görüldü, H15-2).
+- `requirements.txt` backend'i `@v1.0.0`'a sabitler.
+
+Final doğrulama: savunma demosu arayüz üzerinden baştan sona çalıştırıldı (backend `docs/ekran-goruntuleri/final-*.png`), etiketli sürüm temiz bir klasörde GitHub'dan kuruldu ve testleri geçti, exe `v1.0.0` etiketinden `dagitim/exe_derle.ps1` ile derlendi.
+
 ## [0.12.0] — 29.11.2026 · Hafta 14 · Dokümantasyon, Arayüz İyileştirme ve Dağıtım Hazırlığı (etiket: `v0.12.0`, backend `v0.12.0`)
 
 ### Eklenenler
