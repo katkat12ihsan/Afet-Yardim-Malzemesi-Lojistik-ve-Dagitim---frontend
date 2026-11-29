@@ -348,5 +348,21 @@ class ArayuzTesti(unittest.TestCase):
         self.assertEqual(s._satirlar[yeni_satir].miktar, once + 5)         # Enter: kaydedildi
 
 
+    def test_baslangic_dosyalari_derlenir(self):
+        """Hafta 14: main.py ve dagitim betikleri sözdizimi hatasız (arayüz testleri main.py'yi içe aktarmıyordu).
+
+        Temiz ortam denemesinde main.py'deki bir sözdizimi hatası ancak 'import main' ile görüldü.
+        """
+        import importlib
+        import py_compile
+        from pathlib import Path
+        kok = Path(__file__).resolve().parent.parent
+        for dosya in ["main.py", *sorted(str(p.relative_to(kok)) for p in (kok / "dagitim").glob("*.py"))]:
+            with self.subTest(dosya=dosya):
+                py_compile.compile(str(kok / dosya), doraise=True)
+        main = importlib.import_module("main")
+        self.assertTrue(callable(main.main))
+
+
 if __name__ == "__main__":
     unittest.main()

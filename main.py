@@ -90,8 +90,7 @@ def main() -> None:
             bilgi = ("Sistemde hiç kullanıcı yok. Kayıt ol ekranından ilk Yönetici hesabını "
                      "açın ya da örnek kullanıcılar için: python -m backend.data.kurulum --ornek-veri")
         if config.AYAR_UYARILARI:        # Hafta 14 (H14-2): .env'de yanlış değer -> varsayılan + uyarı
-            bilgi = (bilgi + "
-" if bilgi else "") + "Ayar uyarısı: " + " ".join(config.AYAR_UYARILARI)
+            bilgi = (bilgi + "\n" if bilgi else "") + "Ayar uyarısı: " + " ".join(config.AYAR_UYARILARI)
         while True:
             token = GirisPenceresi(kimlik, bilgi).calistir()
             if token is None:            # giriş penceresi kapatıldı
