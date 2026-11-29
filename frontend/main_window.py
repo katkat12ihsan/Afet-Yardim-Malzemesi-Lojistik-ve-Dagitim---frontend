@@ -246,7 +246,8 @@ class AnaPencere(tk.Tk):
         tk.Label(self.icerik, text=metin, bg="white",
                  font=("Segoe UI", 18, "bold")).pack(anchor="w", padx=24, pady=(24, 4))
         if aciklama:
-            tk.Label(self.icerik, text=aciklama, bg="white", fg="#555", justify=tk.LEFT,
+            # Hafta 15: uzun açıklama tek satırda kalıp iki yandan kesiliyordu (Ana Panel); satır kırılsın
+            tk.Label(self.icerik, text=aciklama, bg="white", fg="#555", justify=tk.LEFT, wraplength=800,
                      font=("Segoe UI", 10)).pack(anchor="w", padx=24)
 
     def _erisim_engellendi(self, mesaj: str) -> None:
