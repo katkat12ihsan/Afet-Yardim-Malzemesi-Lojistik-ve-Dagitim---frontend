@@ -11,6 +11,7 @@ from typing import Callable
 
 from backend.services.bildirim_servisi import BildirimServisi
 from backend.services.hatalar import IsKuraliHatasi, OturumGecersiz
+from frontend.ortak import klavye
 
 BILDIRIM_ARALIK_MS = 60_000
 SEVIYE_ISARETI = {"kritik": "▲ Kritik", "uyari": "● Uyarı", "bilgi": "○ Bilgi"}
@@ -27,6 +28,7 @@ class BildirimPenceresi(tk.Toplevel):
         self.transient(ust.winfo_toplevel())
         self.configure(bg="white", padx=14, pady=12)
         self.geometry(f"820x400+{ust.winfo_rootx() + 110}+{ust.winfo_rooty() + 60}")
+        klavye(self)                                   # Esc kapatır
         tk.Label(self, text="Bildirimler", bg="white", font=("Segoe UI", 13, "bold")).pack(anchor="w")
         tk.Label(self, bg="white", fg="#52514e", font=("Segoe UI", 8), justify=tk.LEFT,
                  text="Güncel veriden hesaplanır; durum düzelince bildirim kendiliğinden kalkar. Okunmamışlar önce."

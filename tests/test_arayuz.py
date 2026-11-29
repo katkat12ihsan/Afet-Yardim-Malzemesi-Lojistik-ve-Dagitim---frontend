@@ -296,5 +296,57 @@ class ArayuzTesti(unittest.TestCase):
                 env.stok_girisi(token, depo, malzeme, metin)
 
 
+    def test_envanter_aramasi_ve_klavye(self):
+        """Hafta 14: aksansız/kategori araması; iletişim penceresi Enter ile kaydeder, Esc ile kapanır."""
+        import tkinter as tk
+        w = self.pencere("depo1")
+        w.sayfa_goster("envanter")
+        w.update()
+        s = w.icerik.winfo_children()[0]
+        s.e_ara.insert(0, "cadir")
+        s.yenile()
+        self.assertEqual([s._satirlar[i].malzeme for i in s.t_stok.get_children()], ["Çadır (4 kişilik)"])
+        s.e_ara.delete(0, tk.END)
+        s.e_ara.insert(0, "xyz")
+        s.yenile()
+        self.assertIn("eşleşen yok", s.l_ozet.cget("text"))
+        s.e_ara.delete(0, tk.END)
+        s.yenile()
+
+        def acik_pencereler():
+            def tum(x):
+                for c in x.winfo_children():
+                    yield c
+                    yield from tum(c)
+            return [x for x in tum(w) if isinstance(x, tk.Toplevel) and x.winfo_exists()]
+
+        satir = next(i for i in s.t_stok.get_children() if s._satirlar[i].malzeme == "Battaniye")
+        once = s._satirlar[satir].miktar
+        s.t_stok.selection_set(satir)
+        s._hareket_penceresi("giris")
+        w.update()
+        [p] = acik_pencereler()
+        self.assertEqual(p.focus_lastfor().winfo_class(), "TEntry")          # imleç miktar alanında
+        alan = p.focus_lastfor()
+        alan.focus_force()
+        w.update()
+        alan.event_generate("<Escape>")
+        w.update()
+        self.assertEqual(acik_pencereler(), [])                          # Esc: kapandı, kayıt yok
+        s.t_stok.selection_set(next(i for i in s.t_stok.get_children() if s._satirlar[i].malzeme == "Battaniye"))
+        s._hareket_penceresi("giris")
+        w.update()
+        [p] = acik_pencereler()
+        p.focus_lastfor().insert(0, "5")
+        alan = p.focus_lastfor()
+        alan.focus_force()
+        w.update()
+        alan.event_generate("<Return>")
+        w.update()
+        self.assertEqual(acik_pencereler(), [])
+        yeni_satir = next(i for i in s.t_stok.get_children() if s._satirlar[i].malzeme == "Battaniye")
+        self.assertEqual(s._satirlar[yeni_satir].miktar, once + 5)         # Enter: kaydedildi
+
+
 if __name__ == "__main__":
     unittest.main()

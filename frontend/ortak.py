@@ -64,3 +64,16 @@ class ServisCagirici:
         except IsKuraliHatasi as hata:
             messagebox.showerror(baslik, str(hata), parent=self._ust)
         return None
+
+
+def klavye(pencere: tk.Misc, kaydet=None, odak: Optional[tk.Widget] = None) -> None:
+    """Hafta 14 (kullanılabilirlik/erişilebilirlik): her iletişim penceresinde aynı klavye davranışı.
+
+    Esc pencereyi kapatır (Vazgeç), Enter kaydeder (varsa), imleç ilk alanda başlar; böylece
+    pencere fareye dokunmadan doldurulup kapatılabilir.
+    """
+    pencere.bind("<Escape>", lambda _: pencere.destroy())
+    if kaydet is not None:
+        pencere.bind("<Return>", lambda _: kaydet())
+    if odak is not None:
+        odak.focus_set()

@@ -17,6 +17,7 @@ from typing import Callable, Optional
 from backend.models import Kullanici, Rol
 from backend.services.envanter_servisi import GECERLI_BIRIMLER, EnvanterServisi, StokSatiri
 from backend.services.hatalar import IsKuraliHatasi, OturumGecersiz
+from frontend.ortak import klavye
 
 TUMU = "Tümü"
 
@@ -102,11 +103,12 @@ class EnvanterSayfasi(tk.Frame):
         self.e_ara = ttk.Entry(cubuk, width=16)
         self.e_ara.pack(side=tk.LEFT, padx=(4, 14))
         self.v_kritik = tk.BooleanVar(value=False)
-        ttk.Checkbutton(cubuk, text="Yalnızca kritik/tükenen", variable=self.v_kritik,
+        ttk.Checkbutton(cubuk, text="Kritik/tükenen", variable=self.v_kritik,
                         command=self.yenile).pack(side=tk.LEFT)
         for w in (self.c_depo, self.c_kategori):
             w.bind("<<ComboboxSelected>>", lambda _: self.yenile())
         self.e_ara.bind("<KeyRelease>", lambda _: self.yenile())
+        self.e_ara.bind("<Escape>", lambda _: (self.e_ara.delete(0, tk.END), self.yenile()))   # Esc: aramayı temizle
 
     def _secili_depo(self) -> Optional[int]:
         return self._depo_id.get(self.c_depo.get())
@@ -148,7 +150,11 @@ class EnvanterSayfasi(tk.Frame):
             self._satirlar[iid] = s
         kritik = sum(1 for s in satirlar if s.durum == "Kritik")
         tukenen = sum(1 for s in satirlar if s.durum == "Tükendi")
-        self.l_ozet.configure(text=f"{len(satirlar)} malzeme · {kritik} kritik · {tukenen} tükendi")
+        if not satirlar and self.e_ara.get().strip():          # Hafta 14: boş sonuç ne aradığını söylesin
+            self.l_ozet.configure(text=f"'{self.e_ara.get().strip()}' ile eşleşen yok · malzeme ya da kategori adı "
+                                       "yazın (Türkçe karakter gerekmez) · Esc: temizle")
+        else:
+            self.l_ozet.configure(text=f"{len(satirlar)} malzeme · {kritik} kritik · {tukenen} tükendi")
 
     def _secili_stok(self) -> Optional[StokSatiri]:
         secim = self.t_stok.selection()
@@ -218,8 +224,7 @@ class EnvanterSayfasi(tk.Frame):
         dugmeler.pack(fill=tk.X, pady=(8, 0))
         ttk.Button(dugmeler, text="Kaydet", command=kaydet).pack(side=tk.RIGHT)
         ttk.Button(dugmeler, text="Vazgeç", command=p.destroy).pack(side=tk.RIGHT, padx=8)
-        p.bind("<Return>", lambda _: kaydet())
-        e_miktar.focus_set()
+        klavye(p, kaydet, e_miktar)
         p.grab_set()
 
     # ------------------------------------------------------ hareket sekmesi
