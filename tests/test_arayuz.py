@@ -267,5 +267,34 @@ class ArayuzTesti(unittest.TestCase):
         pencere.destroy()
 
 
+    def test_beklenmeyen_hata_mesaj_gosterir_ve_hata_log_yazar(self):
+        """H13-4: düğme komutundaki yakalanmamış hata exe'de sessizce kaybolmamalı."""
+        from frontend import hata_yakalayici
+        hata_yakalayici.kur()
+        with tempfile.TemporaryDirectory() as klasor,                 mock.patch.object(config, "VERI_KLASORU", klasor),                 mock.patch.object(hata_yakalayici.messagebox, "showerror") as goster,                 mock.patch.object(hata_yakalayici.sys, "stderr"):
+            g = GirisPenceresi(self.kimlik)
+            self.addCleanup(g.destroy)
+            def bozuk():
+                raise ValueError("cannot convert float NaN to integer")
+            g.after_idle(bozuk)
+            g.update()                                                    # Tk geri çağrısı hata verir
+            goster.assert_called_once()
+            self.assertIn("ValueError", goster.call_args.args[1])
+            log = open(os.path.join(klasor, "hata.log"), encoding="utf-8").read()
+            self.assertIn("cannot convert float NaN", log)
+            self.assertIn("Traceback", log)
+
+    def test_envanterde_gecersiz_sayi_mesajla_reddedilir(self):
+        """H13-1: 'nan' girilince çökme değil, doğrulama mesajı."""
+        from backend.services.hatalar import DogrulamaHatasi
+        env = self.servisler[1]
+        token = self.kimlik.giris_yap("depo1", self.parola["depo1"])
+        depo = env.erisilebilir_depolar(token)[0].id
+        malzeme = env.malzemeler(token)[0].id
+        for metin in ("nan", "inf", "1e3"):
+            with self.subTest(metin=metin), self.assertRaises(DogrulamaHatasi):
+                env.stok_girisi(token, depo, malzeme, metin)
+
+
 if __name__ == "__main__":
     unittest.main()
