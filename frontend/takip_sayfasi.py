@@ -116,8 +116,8 @@ class TakipSayfasi(tk.Frame):
         cerceve.pack(fill=tk.BOTH, expand=True)
         self.t_iz = ttk.Treeview(cerceve, columns=("miktar", "nereye", "durum"), height=11)
         self.t_iz.heading("#0", text="Malzeme / hedef")
-        self.t_iz.column("#0", width=150)
-        for anahtar, baslik, gen in (("miktar", "Miktar", 75), ("nereye", "Nereye", 125), ("durum", "Durum", 115)):
+        self.t_iz.column("#0", width=140)
+        for anahtar, baslik, gen in (("miktar", "Miktar", 75), ("nereye", "Nereye", 100), ("durum", "Durum", 150)):
             self.t_iz.heading(anahtar, text=baslik)
             self.t_iz.column(anahtar, width=gen)
         self.t_iz.tag_configure("kalem", font=("Segoe UI", 9, "bold"))
@@ -147,10 +147,13 @@ class TakipSayfasi(tk.Frame):
         for k in iz.kalemler:
             ust = self.t_iz.insert("", tk.END, text=k.malzeme, open=True, tags=("kalem",),
                                    values=(f"{sayi_yaz(k.miktar)} {k.birim}", "",
-                                           f"ulaşan {sayi_yaz(k.teslim_noktasina_ulasan)}"))
+                                           f"sağlam ulaşan: {sayi_yaz(k.teslim_noktasina_ulasan)}"))
             for s in k.dagilim:
                 if s.tur == "dagitim":
-                    hedef, durum = f"{s.nokta}", s.durum + (f" · {s.teslim_sonucu}" if s.teslim_sonucu else "")
+                    # Teslim onayı varsa sonucu (Tam/Eksik/Hasarlı) dağıtım durumundan daha bilgilendirici
+                    hedef, durum = f"{s.nokta}", (s.teslim_sonucu if s.teslim_sonucu else s.durum)
+                    if s.saglam is not None and abs(s.saglam - s.miktar) > 1e-9:     # H13-3: eksik/hasarlı
+                        durum += f" · sağlam {sayi_yaz(s.saglam)}"
                 elif s.tur == "depoda":
                     hedef, durum = "depoda", "bekliyor"
                 else:

@@ -2,6 +2,19 @@
 
 Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kuralına uyar ve backend ile aynı numarayı kullanır: frontend `v0.6.0`, backend `v0.6.0` ile çalışır (`requirements.txt` bu etiketi kurar).
 
+## [0.11.0] — 29.11.2026 · Hafta 13 · Test ve Hata Ayıklama (etiket: `v0.11.0`, backend `v0.11.0`)
+
+### Düzeltilenler
+- **H13-4** Bir düğmenin komutunda beklenmeyen hata olursa exe'de hiçbir şey görünmüyordu (konsol yok). `frontend/hata_yakalayici.py`: Tkinter `report_callback_exception` kancası hatayı `~/AfetLojistik/hata.log`'a yazar ve anlaşılır bir mesaj gösterir; uygulama çalışmaya devam eder.
+- **H13-3** (backend ile) Bağış izinde "ulaşan" artık sağlam teslim edilen miktar; eksik/hasarlı teslimde satırda "(sağlam 35)" yazar.
+- Backend `v0.11.0` düzeltmeleri arayüze de yansır: miktar kutusuna `nan`/`1e3` yazınca çökme yerine "sayı olmalı" mesajı (H13-1); Kurum'un kritik stok bildirimi İhtiyaç > Stok–Talep Dengesi'ne gider (H13-5).
+
+### Eklenenler
+- Arayüz testleri: beklenmeyen hata yakalayıcı (mesaj + `hata.log`), geçersiz sayı girişi. Toplam 13. Arayüz kapsamı %71.
+
+### Değişenler
+- `requirements.txt` backend'i `@v0.11.0`'a sabitler.
+
 ## [0.10.0] — 28.11.2026 · Hafta 12 · Dağıtım Raporu ve Bildirimler (etiket: `v0.10.0`, backend `v0.10.0`)
 
 ### Eklenenler
