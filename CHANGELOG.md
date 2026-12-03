@@ -2,6 +2,14 @@
 
 Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kuralına uyar ve backend ile aynı numarayı kullanır: frontend `v0.6.0`, backend `v0.6.0` ile çalışır (`requirements.txt` bu etiketi kurar).
 
+## [1.0.2] — 03.12.2026 · Bağış izi düzeltmesi (etiket: `v1.0.2`, backend `v1.0.2`)
+
+### Düzeltilenler
+- Bağış İzi: giriş hareketi olmayan eski bağışta (gerçek veritabanındaki Hafta 6 dönemi kayıtları) kalem satırında "iz yok (eski kayıt)" ve altta turuncu açıklama; önceden "sağlam ulaşan: 0" ile boş görünüyordu (backend H15-3).
+- Takip kodu `BG00002`, `BG 00002` gibi yazılışlarda da tanınır; boş kutuda yönlendirici mesaj (backend H15-4). Kutuya yazılan kod soldaki listede de seçili görünür.
+- Arayüz testi: kod yazılışı ve eski kayıt uyarısı. Toplam 16.
+- `requirements.txt` backend'i `@v1.0.2`'ye sabitler.
+
 ## [1.0.0] — 29.11.2026 · Hafta 15 · FİNAL SÜRÜM (etiket: `v1.0.0`, backend `v1.0.0`)
 
 ### Değişenler
