@@ -364,5 +364,31 @@ class ArayuzTesti(unittest.TestCase):
         self.assertTrue(callable(main.main))
 
 
+    def test_bagis_izi_kod_yazilisi_ve_eski_kayit_uyarisi(self):
+        """v1.0.2: 'BG00001' gibi yazılış tanınır; giriş hareketi olmayan eski bağışta neden yazılır."""
+        with islem(self.db):
+            eski = self.db.execute("INSERT INTO bagis (bagisci_id, depo_id, tarih, aciklama) VALUES (1, 1, ?, '')",
+                                   ("2026-10-01T10:00:00",)).lastrowid
+            self.db.execute("INSERT INTO bagis_kalemi (bagis_id, malzeme_id, miktar) VALUES (?, 1, 10)", (eski,))
+        w = self.pencere("yonetici")
+        w.sayfa_goster("takip")
+        w.update()
+        sayfa = w.icerik.winfo_children()[0]
+        sayfa.defter.select(1)
+        sayfa._bagislari_doldur()
+        w.update()
+        sayfa.izi_goster("BG00001")                                   # tiresiz yazılış
+        w.update()
+        self.assertIn("BG-00001", sayfa.l_iz_baslik.cget("text"))
+        self.assertEqual(sayfa.t_bagis.selection(), ("1",))           # listede de seçili
+        sayfa.izi_goster(f"bg {eski:05d}")
+        w.update()
+        self.assertIn("giriş hareketi kayıtlı değil", sayfa.l_iz_not.cget("text"))
+        ilk = sayfa.t_iz.get_children()[0]
+        self.assertIn("iz yok", sayfa.t_iz.set(ilk, "durum"))
+        with islem(self.db):
+            self.db.execute("DELETE FROM bagis WHERE id = ?", (eski,))
+
+
 if __name__ == "__main__":
     unittest.main()

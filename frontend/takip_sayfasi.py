@@ -145,9 +145,10 @@ class TakipSayfasi(tk.Frame):
         self.l_iz_baslik.configure(text=f"{iz.kod} · {iz.bagisci} → {iz.depo} · {tarih_yaz(iz.tarih)}")
         self.t_iz.delete(*self.t_iz.get_children())
         for k in iz.kalemler:
+            # v1.0.2: giriş hareketi olmayan eski bağışta "sağlam ulaşan: 0" yanıltıcıydı (hiç gitmemiş gibi)
+            ozet = f"sağlam ulaşan: {sayi_yaz(k.teslim_noktasina_ulasan)}" if k.dagilim else "iz yok (eski kayıt)"
             ust = self.t_iz.insert("", tk.END, text=k.malzeme, open=True, tags=("kalem",),
-                                   values=(f"{sayi_yaz(k.miktar)} {k.birim}", "",
-                                           f"sağlam ulaşan: {sayi_yaz(k.teslim_noktasina_ulasan)}"))
+                                   values=(f"{sayi_yaz(k.miktar)} {k.birim}", "", ozet))
             for s in k.dagilim:
                 if s.tur == "dagitim":
                     # Teslim onayı varsa sonucu (Tam/Eksik/Hasarlı) dağıtım durumundan daha bilgilendirici
@@ -161,8 +162,15 @@ class TakipSayfasi(tk.Frame):
                 self.t_iz.insert(ust, tk.END, text=s.aciklama if s.tur == "dagitim" else "",
                                  tags=(s.teslim_sonucu,) if s.teslim_sonucu else (),
                                  values=(f"{sayi_yaz(s.miktar)} {k.birim}", hedef, durum))
-        self.l_iz_not.configure(text=iz.not_)
-        self._durum_yaz(f"Bağış izi: {iz.kod}")
+        # v1.0.2: iz çıkarılamıyorsa nedeni turuncu yazıyla (önceden tablo sessizce boş kalıyordu)
+        uyari = getattr(iz, "uyari", "")
+        self.l_iz_not.configure(text=uyari or iz.not_, fg="#e65100" if uyari else "#607d8b",
+                                font=("Segoe UI", 9 if uyari else 8))
+        iid = str(iz.bagis_id)                    # kutuya yazılan kod listede de seçili görünsün
+        if self.t_bagis.exists(iid) and self.t_bagis.selection() != (iid,):
+            self.t_bagis.selection_set(iid)       # seçim olayı aynı izi bir kez daha çizer; döngü olmaz
+            self.t_bagis.see(iid)
+        self._durum_yaz(f"Bağış izi: {iz.kod}" + (" · izlenemiyor (eski kayıt)" if uyari else ""))
 
     # ---------------------------------------------------------- şeffaflık özeti
     def _ozet_sekmesi(self) -> None:
